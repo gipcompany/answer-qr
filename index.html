@@ -112,7 +112,8 @@ async function decryptAnswer(cipherB64, password) {
 // END decryptAnswer
 
 const STORE = "answer-qr-password";
-const ANSWER_RE = /^\d+:\d+( \d+:\d+)*$/;
+// 答えの印は A〜D（#1064）。すでに刷った紙の QR は数字（1:3 2:1 …）なので、両方を受け付ける。
+const ANSWER_RE = /^\d+:(\d+|[A-D])( \d+:(\d+|[A-D]))*$/;
 const $ = (id) => document.getElementById(id);
 
 function show(id) {
@@ -128,7 +129,7 @@ function cipherFromUrl() {
   try { return decodeURIComponent(h); } catch { return h; }
 }
 
-// 解けて、答えの形（1:3 2:1 …）になっていれば答えを返す。違えば null。
+// 解けて、答えの形（1:C 2:A … か、古い紙の 1:3 2:1 …）になっていれば答えを返す。違えば null。
 async function tryOpen(cipher, pw) {
   try {
     const text = (await decryptAnswer(cipher, pw)).trim();
